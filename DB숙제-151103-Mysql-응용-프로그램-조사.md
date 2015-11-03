@@ -4,11 +4,15 @@ title: DB숙제 151103
 permalink: new-page.html
 description: DB숙제 - db응용프로그램 조사입니다.
 date: 2015-11-03 15:35:57 +09:00
-tags: "some tags here"
 ---
 
 ##DB 숙제 151103
 ###c++에서 mysql 사용 예제
+
+* Mysql 홈페이지에서 Mysql Community Server를 설치한다.
+* 비쥬얼스튜디오에서 포함 디렉터리와 라이브러리 디렉터리를 설정한다.
+* 포함 디렉터리를 눌러서 Mysql 설치경로를 Include 해준다.
+* 
 
 ````c++					    
     #include <my_global.h>
