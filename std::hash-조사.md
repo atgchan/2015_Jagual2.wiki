@@ -8,3 +8,12 @@
 4. 동일한 두 개의 파라미터 k1, k2에 대해서 std::hash<Key>()(k1) == std::hash<Key>()(k2)를 만족한다.
 5. 서로 다른 두 개의 파라미터 k1, k2에 대해서 std::hash<Key>()(k1) == std::hash<Key>()(k2)를 만족할 확률은 매우 작다. 1.0/std::numeric_limits<size_t>::max()에 수렴한다.
 
++ hash 템플릿은 DefaultConstructible, CopyAssignable, Swappable, Destructible 성질을 가지고 있다.
+
+## Notes
++ 실제의 hash function들은 독립적으로 구현되어있으며 위에서 언급한 것 외의 어떤 성질도 만족할 필요가 없다. 특히 몇 몇 구현들은 trivial hash functios들을 사용하여 integer를 그대로 맵핑한다. 다시 말하면, 에를 들어 이러한 hash functions들은 정렬되지 않은 연합 컨테이너들과 동작하지만 암호화 된 해시들처럼 동작하지는 않는다.
+
++ Hash functions 들은 단일 프로그램 실행에 대해서만 같은 input이 있을 때 같은 result가 나오도록 동작한다. 이러한 동작은 Dos 공격으로부터의 위험을 막아준다.
+
++ C string 전용은 없다. std::hash<const char*> 는 포인터의 값(메로리 주소)의 해시를 생성한다. character array를 읽어서 생성하지 않는다.
+
