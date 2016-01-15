@@ -17,3 +17,115 @@
 
 + C string 전용은 없다. std::hash<const char*> 는 포인터의 값(메로리 주소)의 해시를 생성한다. character array를 읽어서 생성하지 않는다.
 
+### Member types
++ argument_type : key
++ result_type : std::size_t
+
+### Member functions
++ (constructor) : hash function object를 생성한다.
++ operator() : 인자 안의 hash를 계산한다.
+
+
+### 일반적인 기본적인 타입들의 specializations
+````c++
+template<> struct hash<bool>;
+template<> struct hash<char>;
+template<> struct hash<signed char>;
+template<> struct hash<unsigned char>;
+template<> struct hash<char16_t>;
+template<> struct hash<char32_t>;
+template<> struct hash<wchar_t>;
+template<> struct hash<short>;
+template<> struct hash<unsigned short>;
+template<> struct hash<int>;
+template<> struct hash<unsigned int>;
+template<> struct hash<long>;
+template<> struct hash<long long>;
+template<> struct hash<unsigned long>;
+template<> struct hash<unsigned long long>;
+template<> struct hash<float>;
+template<> struct hash<double>;
+template<> struct hash<long double>;
+template< class T > struct hash<T*>;
+````
+
++ 위에 더해서 기본 라이브러리는 모든 enum 타입에 대한 specializations을 제공한다. 필수적인 것은 아니지만 보통 아래와 같이 구현한다.
+````c++
+std::hash<std::underlying_type<Enum>::type>
+````
+
+### Example
+
+````c++
+#include <iostream>
+#include <iomanip>
+#include <functional>
+#include <string>
+#include <unordered_set>
+ 
+struct S {
+    std::string first_name;
+    std::string last_name;
+};
+bool operator==(const S& lhs, const S& rhs) {
+    return lhs.first_name == rhs.first_name && lhs.last_name == rhs.last_name;
+}
+ 
+// custom hash can be a standalone function object:
+template <class T> struct MyHash;
+template<> struct MyHash<S>
+{
+    std::size_t operator()(S const& s) const 
+    {
+        std::size_t h1 = std::hash<std::string>()(s.first_name);
+        std::size_t h2 = std::hash<std::string>()(s.last_name);
+        return h1 ^ (h2 << 1); // or use boost::hash_combine
+    }
+};
+ 
+// custom specialization of std::hash can be injected in namespace std
+namespace std
+{
+    template<> struct hash<S>
+    {
+        typedef S argument_type;
+        typedef std::size_t result_type;
+        result_type operator()(argument_type const& s) const
+        {
+            result_type const h1 ( std::hash<std::string>()(s.first_name) );
+            result_type const h2 ( std::hash<std::string>()(s.last_name) );
+            return h1 ^ (h2 << 1); // or use boost::hash_combine
+        }
+    };
+}
+ 
+int main()
+{
+ 
+    std::string str = "Meet the new boss...";
+    std::size_t str_hash = std::hash<std::string>{}(str);
+    std::cout << "hash(" << std::quoted(str) << ") = " << str_hash << '\n';
+ 
+    S obj = { "Hubert", "Farnsworth"};
+    // using the standalone function object
+    std::cout << "hash(" << std::quoted(obj.first_name) << ',' 
+               << std::quoted(obj.last_name) << ") = "
+               << MyHash<S>{}(obj) << " (using MyHash)\n                           or "
+               << std::hash<S>{}(obj) << " (using std::hash) " << '\n';
+ 
+    // custom hash makes it possible to use custom types in unordered containers
+    std::unordered_set<S> names = {obj, {"Bender", "Rodriguez"}, {"Leela", "Turanga"} };
+    for(auto& s: names)
+        std::cout << std::quoted(s.first_name) << ' ' << std::quoted(s.last_name) << '\n';
+}
+````
+
+### possible output
+````c++
+hash("Meet the new boss...") = 1861821886482076440
+hash("Hubert","Farnsworth") = 17622465712001802105 (using MyHash)
+                           or 17622465712001802105 (using std::hash) 
+"Leela" "Turanga"
+"Bender" "Rodriguez"
+"Hubert" "Farnsworth"
+````
